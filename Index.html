@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarteel Quran with Tamkin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0f0f0f;
+            color: #fff;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 1. የመግቢያ ገጽ (Landing Page) */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: 0.5s ease-in-out;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .intro-overlay h1 {
+            font-size: 42px;
+            color: #4caf50;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .intro-overlay p {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        .listen-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+            transition: 0.3s;
+        }
+
+        .listen-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        /* 2. ዋናው ገጽ (Main Layout) */
+        .sidebar {
+            width: 320px;
+            background: #161616;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #252525;
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            color: #4caf50;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .sidebar .subtitle {
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .menu-list {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .menu-list li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #202020;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-left: 4px solid transparent;
+            font-size: 15px;
+        }
+
+        .menu-list li:hover, .menu-list li.active {
+            background: #2a2a2a;
+            border-left: 4px solid #4caf50;
+            color: #4caf50;
+        }
+
+        .developer-tag {
+            padding-top: 15px;
+            border-top: 1px solid #252525;
+            text-align: center;
+            font-size: 14px;
+            color: #00ffcc;
+            font-weight: 500;
+        }
+
+        /* 3. ዋናው የቁርዓን ማሳያ እና ማጫወቻ */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #0a0a0a;
+        }
+
+        .quran-container {
+            flex-grow: 1;
+            width: 100%;
+            max-width: 550px;
+            background: #161616;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            text-align: center;
+            border: 1px solid #252525;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .surah-title {
+            font-size: 20px;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .quran-image {
+            max-width: 100%;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .welcome-msg {
+            color: #666;
+            font-size: 18px;
+        }
+
+        .player-card {
+            background: #161616;
+            padding: 15px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            border: 1px solid #252525;
+        }
+
+        .player-card p {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        audio {
+            width: 100%;
+        }
+
+        /* 4. ባለ 3 ነጥብ ሜኑ እና About Operator መስኮት */
+        .three-dots-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            z-index: 100;
+            padding: 5px 10px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 55px;
+            right: 20px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 6px;
+            display: none;
+            z-index: 101;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .dropdown-menu button {
+            background: none;
+            border: none;
+            color: #fff;
+            padding: 12px 20px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .dropdown-menu button:hover {
+            background: #4caf50;
+        }
+
+        /* About Operator Popup */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            display: none;
+        }
+
+        .modal-box {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid #4caf50;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-box h3 {
+            color: #4caf50;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .modal-box p {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #ddd;
+        }
+
+        .modal-box .highlight {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+
+        .close-modal {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: 35vh; border-right: none; border-bottom: 2px solid #252525; }
+            .main-content { height: 65vh; }
+            .quran-image { max-height: 35vh; }
+            .three-dots-btn { color: #4caf50; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="intro-overlay" id="intro-page">
+        <h1>አልቁርአን አልከሪም</h1>
+        <p>Tarteel Quran with Tamkin</p>
+        <button class="listen-btn" onclick="enterSite()">Listen Quran</button>
+    </div>
+
+    <button class="three-dots-btn" onclick="toggleDropdown()">⋮</button>
+    
+    <div class="dropdown-menu" id="dropdown-box">
+        <button onclick="openModal()">About Operator</button>
+    </div>
+
+    <div class="modal-overlay" id="operator-modal">
+        <div class="modal-box">
+            <h3>About Operator</h3>
+            <p>Developer: <span class="highlight">Tamkin Hasen</span></p>
+            <p>Phone: <span class="highlight">0975992239</span></p>
+            <p>Telegram: <span class="highlight">@ghostraider</span></p>
+            <p>Instagram: <span class="highlight">@ghostraider</span></p>
+            <button class="close-modal" onclick="closeModal()">ዝጋ</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h2>Tarteel Quran</h2>
+        <div class="subtitle">with Tamkin</div>
+        <ul class="menu-list" id="surah-menu"></ul>
+        <div class="developer-tag">Temkin Hasen</div>
+    </div>
+
+    <div class="main-content">
+        <div class="quran-container">
+            <h3 class="surah-title" id="surah-header">ሱራ ይምረጡ</h3>
+            <p class="welcome-msg" id="welcome-text">ለመቅራት ከማውጫው ላይ የሱራ ስም ይምረጡ።</p>
+            <img class="quran-image" id="quran-img" src="" alt="Quran Page">
+        </div>
+
+        <div class="player-card">
+            <p>ቃሪእ: ያሲር አድ-ደውሰሪ (Yasser Al-Dosari)</p>
+            <audio id="audio-player" controls>
+                የእርስዎ ብሮውዘር ይህንን አውዲዮ አይደግፍም።
+            </audio>
+        </div>
+    </div>
+
+    <script>
+        // 114 ሱራዎች ዝርዝር
+        const surahNames = [
+            "1. አል-ፋቲሃ (Al-Fatiha)", "2. አል-በቀራህ (Al-Baqarah)", "3. አሊ-ዒምራን (Ali 'Imran)", "4. አን-ኒሳእ (An-Nisa')", "5. አል-ማኢዳህ (Al-Ma'idah)",
+            "6. አል-አንዓም (Al-An'am)", "7. አል-አዕራፍ (Al-A'raf)", "8. አል-አንፋል (Al-Anfal)", "9. አት-ተውባህ (At-Tawbah)", "10. ዩኑስ (Yunus)",
+            "11. ሁድ (Hud)", "12. ዩሱፍ (Yusuf)", "13. አር-ረዕድ (Ar-Ra'd)", "14. ኢብራሂም (Ibrahim)", "15. አል-ሒጅር (Al-Hijr)",
+            "16. አን-ናሕል (An-Nahl)", "17. አል-ኢስራእ (Al-Isra')", "18. አል-ካህፍ (Al-Kahf)", "19. መርየም (Maryam)", "20. ጣሃ (Ta-Ha)",
+            "21. አል-አንቢያእ (Al-Anbiya')", "22. አል-ሐጅ (Al-Hajj)", "23. አል-ሙእሚኑን (Al-Mu'minun)", "24. አን-ኑር (An-Nur)", "25. አል-ፉርቃን (Al-Furqan)",
+            "26. አሽ-ሹዐራእ (Ash-Shu'ara')", "27. አን-ነምል (An-Naml)", "28. አል-ቀሰስ (Al-Qasas)", "29. አል-ዐንከቡት (Al-'Ankabut)", "30. አር-ሩም (Ar-Rum)",
+            "31. ሉቅማን (Luqman)", "32. አስ-ሰጅዳህ (As-Sajdah)", "33. አል-አሕዛብ (Al-Ahzab)", "34. ሰባእ (Saba')", "35. ፋጢር (Fatir)",
+            "36. ያሲን (Yaseen)", "37. አስ-ሷፋት (As-Saffat)", "38. ሳድ (Sad)", "39. አዝ-ዙመር (Az-Zumar)", "40. ጋፊር (Ghafir)",
+            "41. ፉሲላት (Fussilat)", "42. አሽ-ሹራ (Ash-Shura)", "43. አዝ-ዙኽሩፍ (Az-Zukhruf)", "44. አድ-ዱኻን (Ad-Dukhan)", "45. አል-ጃሢያህ (Al-Jathiyah)",
+            "46. አል-አሕቃፍ (Al-Ahqaf)", "47. ሙሐመድ (Muhammad)", "48. አል-ፈትሕ (Al-Fath)", "49. አል-ሑጁራት (Al-Hujurat)", "50. ቃፍ (Qaf)",
+            "51. አዝ-ዛሪያት (Adh-Dhariyat)", "52. አጥ-ጡር (At-Tur)", "53. አን-ነጅም (An-Najm)", "54. አል-ቀмер (Al-Qamar)", "55. አር-ራሕማን (Ar-Rahman)",
+            "56. አል-ዋቂዐህ (Al-Waqi'ah)", "57. አል-ሐዲድ (Al-Hadid)", "58. አል-ሙጃዲላህ (Al-Mujadilah)", "59. አል-ሐሽር (Al-Hashr)", "60. አል-ሙምተሒናህ (Al-Mumtahanah)",
+            "61. አስ-ሷፍ (As-Saff)", "62. አል-ጁሙዐህ (Al-Jumu'ah)", "63. አል-ሙናፊቁን (Al-Munafiqun)", "64. አት-ተጋቡን (At-Taghavun)", "65. አጥ-ጠላቅ (At-Talaq)",
+            "66. አት-ተሕሪም (At-Tahrim)", "67. አል-ሙልክ (Al-Mulk)", "68. አል-ቀለም (Al-Qalam)", "69. አል-ሐቃህ (Al-Haqqah)", "70. አል-መዐሪጅ (Al-Ma'arij)",
+            "71. ኑሕ (Nuh)", "72. አል-ጂን (Al-Jinn)", "73. አል-ሙዘሚል (Al-Muzzammil)", "74. አል-ሙደሢር (Al-Muddaththir)", "75. አል-ቂያማህ (Al-Qiyamah)",
+            "76. አል-ኢንሳን (Al-Insan)", "77. አል-ሙርሰላት (Al-Mursalat)", "78. አን-ነበእ (An-Naba')", "79. አን-ናዚዐት (An-Nazi'at)", "80. ዐበሰ ('Abasa)",
+            "81. አት-ተክዊር (At-Takwir)", "82. አል-ኢንፊጣር (Al-Infitar)", "83. አል-ሙጠፊፊን (Al-Mutaffifin)", "84. አል-ኢንሽቃቅ (Al-Inshiqaq)", "85. አል-ቡሩጅ (Al-Buruj)",
+            "86. አጥ-ጧሪቅ (At-Tariq)", "87. አል-አዕላ (Al-A'la)", "88. አል-ጋሺያህ (Al-Ghashiyah)", "89. አል-ፈጅር (Al-Fajr)", "90. አል-በለድ (Al-Balad)",
+            "91. አሽ-ሸምስ (Ash-Shams)", "92. አል-ለይል (Al-Layl)", "93. አድ-ዱሐ (Ad-Duha)", "94. አሽ-ሸርሕ (Ash-Sharh)", "95. አት-ቲን (At-Tin)",
+            "96. አል-ዐለቅ (Al-'Alaq)", "97. አል-ቀድር (Al-Qadr)", "98. አል-በይነህ (Al-Bayyinah)", "99. አዝ-ዘልዘላህ (Az-Zalzalah)", "100. አል-ዐዲያት (Al-'Adiyat)",
+            "101. አል-ቃሪዐህ (Al-Qari'ah)", "102. አት-ተካሡር (At-Takathur)", "103. አል-ዐስር (Al-'Asr)", "104. አል-ሁመዘህ (Al-Humazah)", "105. አል-ፊል (Al-Fil)",
+            "106. ቁረይሽ (Quraysh)", "107. አል-ማunitaryን (Al-Ma'un)", "108. አል-ከውޘር (Al-Kawthar)", "109. አል-ካፊሩን (Al-Kafirun)", "110. አን-ነስር (An-Nasr)",
+            "111. አል-መሰድ (Al-Masad)", "112. አል-ኢኽላስ (Al-Ikhlas)", "113. አል-ፈclusterቅ (Al-Falaq)", "114. አን-ናስ (An-Nas)"
+        ];
+
+        const menuContainer = document.getElementById('surah-menu');
+        const quranImg = document.getElementById('quran-img');
+        const audioPlayer = document.getElementById('audio-player');
+        const welcomeText = document.getElementById('welcome-text');
+        const surahHeader = document.getElementById('surah-header');
+
+        // የመግቢያ ገጽን ማጥፊያ
+        function enterSite() {
+            document.getElementById('intro-page').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-page').style.display = 'none';
+            }, 500);
+        }
+
+        // 3 ነጥብ ሜኑ መክፈቻ
+        function toggleDropdown() {
+            const box = document.getElementById('dropdown-box');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // About Operator ፖፕአፕ መክፈቻ እና መዝጊያ
+        function openModal() {
+            document.getElementById('operator-modal').style.display = 'flex';
+            document.getElementById('dropdown-box').style.display = 'none';
+        }
+        function closeModal() {
+            document.getElementById('operator-modal').style.display = 'none';
+        }
+
+        // 114 ሱራዎችን ማውጫ ላይ መደርደር
+        surahNames.forEach((name, index) => {
+            const surahNumber = index + 1;
+            const li = document.createElement('li');
+            li.textContent = name;
+            
+            li.addEventListener('click', () => {
+                document.querySelectorAll('.menu-list li').forEach(item => item.classList.remove('active'));
+                li.classList.add('active');
+                loadSurah(surahNumber, name);
+            });
+            menuContainer.appendChild(li);
+        });
+
+        // ድምፅ እና ምስል አንድ ላይ ማገናኛ
+        function loadSurah(num, name) {
+            surahHeader.textContent = name;
+            welcomeText.style.display = "none";
+            
+            const formattedNum = String(num).padStart(3, '0');
+            
+            // 1. የያሲር አድ-ደውሰሪ ኦዲዮ ሊንክ (ከመዲና ቀጥታ ሰርቨር)
+            audioPlayer.src = `https://server11.mp3quran.net/yasser/${formattedNum}.mp3`;
+            audioPlayer.play();
+
+            // 2. የቁርዓን ገጽ ምስል (አስተማማኝ ቬክተር ሊንክ)
+            quranImg.src = `https://everyayah.com/data/images_png/${num}_1.png`;
+            quranImg.style.display = "block";
+        }
+    </script>
+</body>
+</html>
